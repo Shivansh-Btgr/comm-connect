@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CommConnect - Audio Transmission</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="header-title">
+                    <span class="icon">🎵</span>
+                    CommConnect
+                </h1>
+                <p class="header-subtitle">Audio Transmission System</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="cards-grid">
+                <!-- Send Message Card -->
+                <div class="card" id="send-card">
+                    <div class="card-icon send-icon">📤</div>
+                    <h2 class="card-title">Send Message</h2>
+                    <p class="card-description">Encode and transmit messages through audio</p>
+                    <button class="btn btn-primary" id="send-btn">
+                        Start Sending
+                    </button>
+                </div>
+
+                <!-- Receive Message Card -->
+                <div class="card" id="receive-card">
+                    <div class="card-icon receive-icon">📥</div>
+                    <h2 class="card-title">Receive Message</h2>
+                    <p class="card-description">Decode messages from audio input</p>
+                    <button class="btn btn-secondary" id="receive-btn">
+                        Start Receiving
+                    </button>
+                </div>
+            </div>
+
+            <!-- Send Message Modal -->
+            <div class="modal" id="send-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Send Message</h2>
+                        <button class="close-btn" id="close-modal">&times;</button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <!-- Message Input -->
+                        <div class="form-group">
+                            <label for="message-input" class="form-label">Your Message</label>
+                            <textarea 
+                                id="message-input" 
+                                class="form-input" 
+                                rows="4" 
+                                placeholder="Enter your message here..."
+                                maxlength="500"
+                            ></textarea>
+                            <div class="char-counter">
+                                <span id="char-count">0</span> / 500 characters
+                            </div>
+                        </div>
+
+                        <!-- Advanced Settings (Collapsible) -->
+                        <div class="advanced-section">
+                            <button class="advanced-toggle" id="advanced-toggle">
+                                <span>⚙️ Advanced Settings</span>
+                                <span class="toggle-icon">▼</span>
+                            </button>
+                            <div class="advanced-content" id="advanced-content">
+                                <div class="form-group">
+                                    <label for="fec-symbols" class="form-label">FEC Symbols (Error Correction)</label>
+                                    <input type="number" id="fec-symbols" class="form-input-small" value="32" min="8" max="64" step="8">
+                                    <small class="form-hint">Higher values = better error correction</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="bit-duration" class="form-label">Bit Duration (ms)</label>
+                                    <input type="number" id="bit-duration" class="form-input-small" value="75" min="50" max="150" step="5">
+                                    <small class="form-hint">Duration of each bit transmission</small>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="chunk-gap" class="form-label">Chunk Gap (ms)</label>
+                                    <input type="number" id="chunk-gap" class="form-input-small" value="400" min="200" max="800" step="50">
+                                    <small class="form-hint">Silence between chunks</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Button -->
+                        <button class="btn btn-primary btn-large" id="prepare-broadcast-btn">
+                            <span class="btn-icon">🚀</span>
+                            Prepare Broadcast
+                        </button>
+
+                        <!-- Processing Status -->
+                        <div class="status-message" id="status-message"></div>
+
+                        <!-- Audio Player (hidden initially) -->
+                        <div class="audio-player" id="audio-player">
+                            <div class="audio-header">
+                                <span class="audio-icon">🔊</span>
+                                <span class="audio-title">Ready to Broadcast</span>
+                            </div>
+                            <audio id="audio-element" controls></audio>
+                            <div class="audio-info" id="audio-info"></div>
+                        </div>
+
+                        <!-- Recent Messages -->
+                        <div class="recent-messages" id="recent-messages">
+                            <h3 class="recent-title">Recent Broadcasts</h3>
+                            <div class="messages-list" id="messages-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Receive Message Modal -->
+            <div class="modal" id="receive-modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title">Receive Message</h2>
+                        <button class="close-btn" id="close-receive-modal">&times;</button>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <div class="receive-section">
+                            <h3 class="section-title">🎤 Microphone</h3>
+                            <p class="section-description">Record audio and decode it</p>
+
+                            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                                <button class="btn btn-secondary" id="mic-start-btn">Start Mic</button>
+                                <button class="btn btn-secondary" id="mic-stop-btn" disabled>Stop & Decode</button>
+                            </div>
+
+                            <small class="form-hint" style="display:block; margin-top:8px;">Tip: keep your speaker near the mic while broadcasting.</small>
+                        </div>
+
+                        <div class="receive-section">
+                            <h3 class="section-title">📂 Available Audio Files</h3>
+                            <p class="section-description">Select an audio file to decode</p>
+                            
+                            <div class="available-messages-list" id="available-messages-list">
+                                <p class="loading-message">Loading audio files...</p>
+                            </div>
+                        </div>
+
+                        <!-- Decode Status -->
+                        <div class="decode-status" id="decode-status"></div>
+
+                        <!-- Decoded Message Display -->
+                        <div class="decoded-message-container" id="decoded-message-container">
+                            <h3 class="decoded-title">📝 Decoded Message</h3>
+                            <div class="decoded-message" id="decoded-message"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>CommConnect &copy; 2025 | Audio Transmission Pipeline</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
